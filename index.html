@@ -1,18 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/src/css/style.css">
-    <title>Document</title>
-</head>
-<body>
-   <!DOCTYPE html>
 <html lang="ky">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>altynUsta — Заманбап кызматтар</title>
+  <link rel="stylesheet" href="/src/css/style.css">
   <style>
     :root {
       --primary: #d97706; /* Алтын түс */
@@ -436,11 +428,12 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // Баштапкы маалыматтар
     const defaultData = {
       siteName: "altynUsta",
-      whatsapp: "996700000000",
+      whatsapp: "996 555 110 031",
       logo: "",
       login: "altun",
       pass: "7777",
@@ -465,9 +458,38 @@
     // Маалыматты браузерден (localStorage) окуу
     let appData = JSON.parse(localStorage.getItem('altynUstaData')) || defaultData;
 
+    // Supabase конфигурациясы (бир гана жолу жарыяланды)
+    const SUPABASE_URL = "https://rfnrtykiabgilprwvxs.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_1wj-8fmbg3viziHL9Ev_1w_SG3VytOZ";
+    const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
     function saveData() {
       localStorage.setItem('altynUstaData', JSON.stringify(appData));
       renderSite();
+      saveToCloud();
+    }
+
+    async function saveToCloud() {
+      if (!db) return;
+      const { error } = await db
+        .from("site_state")
+        .upsert({ id: 1, data: appData, updated_at: new Date().toISOString() });
+      if (error) console.error("Supabase save error:", error);
+    }
+
+    async function syncFromCloud() {
+      if (!db) return;
+      const { data, error } = await db
+        .from("site_state")
+        .select("data")
+        .eq("id", 1)
+        .single();
+
+      if (!error && data && data.data && Object.keys(data.data).length > 0) {
+        appData = Object.assign({}, defaultData, data.data);
+        localStorage.setItem('altynUstaData', JSON.stringify(appData));
+        renderSite();
+      }
     }
 
     // Сайтты экранга чыгаруу
@@ -539,7 +561,6 @@
 
       if (login === appData.login && pass === appData.pass) {
         closeModal('loginModal');
-        // Жөндөөлөр талаасын толтуруу
         document.getElementById('setSiteName').value = appData.siteName;
         document.getElementById('setWhatsapp').value = appData.whatsapp;
         document.getElementById('setNewLogin').value = '';
@@ -632,8 +653,7 @@
 
     // Баштапкы жүктөө
     renderSite();
+    syncFromCloud();
   </script>
-</body>
-</html> 
 </body>
 </html>
