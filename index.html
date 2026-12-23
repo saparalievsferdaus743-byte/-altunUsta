@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/src/css/style.css">
+    <title>Document</title>
+</head>
+<body>
+   <!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>altynUsta — Заманбап кызматтар</title>
+  <style>
+    :root {
+      --primary: #d97706; /* Алтын түс */
+      --primary-dark: #b45309;
+      --whatsapp: #25d366;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Шапка (Header) */
+    header {
+      background: var(--card);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+    }
+
+    .admin-btn {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-btn:hover {
+      background: #cbd5e1;
+    }
+
+    /* Башкы бөлүм (Hero) */
+    .hero {
+      text-align: center;
+      padding: 40px 20px 25px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Иштердин тизмеси (Grid) */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 20px 50px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+
+    .order-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--whatsapp);
+      color: white;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .order-btn:hover {
+      opacity: 0.92;
+    }
+
+    /* Модалдык терезе (Админ логин / панель) */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      padding: 24px;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .admin-item-info {
+      font-size: 13px;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <img id="siteLogoImg" src="" alt="Logo" style="display: none;">
+        <span id="siteNameText">altynUsta</span>
+      </div>
+      <button class="admin-btn" onclick="openLoginModal()">Админ</button>
+    </div>
+  </header>
+
+  <!-- Башкы текст -->
+  <section class="hero">
+    <h1>Сапаттуу жана ишенимдүү кызматтар</h1>
+    <p>Төмөндөгү иштерди карап чыгып, WhatsApp аркылуу оңой заказ бериңиз.</p>
+  </section>
+
+  <!-- Иштердин тизмеси (Колдонуучу үчүн) -->
+  <main class="container">
+    <div class="grid" id="servicesGrid"></div>
+  </main>
+
+  <!-- 1. Логин / Парол терезеси -->
+  <div class="modal" id="loginModal">
+    <div class="modal-box" style="max-width: 360px;">
+      <div class="modal-header">
+        <h3>Админ кирүү</h3>
+        <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div class="error-msg" id="loginError">Логин же парол туура эмес!</div>
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" id="loginInput" placeholder="Логинди жазыңыз">
+      </div>
+      <div class="form-group">
+        <label>Парол</label>
+        <input type="password" id="passInput" placeholder="Паролду жазыңыз">
+      </div>
+      <button class="btn-primary" onclick="checkLogin()">Кирүү</button>
+    </div>
+  </div>
+
+  <!-- 2. Админ башкаруу панели -->
+  <div class="modal" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Башкаруу панели</h3>
+        <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('itemsTab', this)">Иштерди кошуу / өчүрүү</button>
+        <button class="tab-btn" onclick="switchTab('settingsTab', this)">Сайт жөндөөлөрү</button>
+      </div>
+
+      <!-- Иштер бөлүмү -->
+      <div id="itemsTab" class="tab-content active">
+        <div class="form-group">
+          <label>Иштин аты</label>
+          <input type="text" id="newTitle" placeholder="Мисалы: Эшик орнотуу">
+        </div>
+        <div class="form-group">
+          <label>Баасы (сом)</label>
+          <input type="text" id="newPrice" placeholder="Мисалы: 2500 сом">
+        </div>
+        <div class="form-group">
+          <label>Кыскача маалымат</label>
+          <textarea id="newDesc" rows="2" placeholder="Иш тууралуу кыскача жазыңыз"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Сүрөт жүктөө</label>
+          <input type="file" id="newImage" accept="image/*">
+        </div>
+        <button class="btn-primary" onclick="addService()">+ Иш кошуу</button>
+
+        <h4 style="margin: 20px 0 10px; font-size: 14px;">Учурдагы иштер:</h4>
+        <div id="adminItemsList"></div>
+      </div>
+
+      <!-- Жөндөөлөр бөлүмү -->
+      <div id="settingsTab" class="tab-content">
+        <div class="form-group">
+          <label>Сайттын аты</label>
+          <input type="text" id="setSiteName">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp номер (996...)</label>
+          <input type="text" id="setWhatsapp" placeholder="Мисалы: 996700123456">
+        </div>
+        <div class="form-group">
+          <label>Логотип сүрөтүн алмаштыруу</label>
+          <input type="file" id="setLogoFile" accept="image/*">
+        </div>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <div class="form-group">
+          <label>Жаңы логин (өзгөртпөсөңүз бош калтырыңыз)</label>
+          <input type="text" id="setNewLogin">
+        </div>
+        <div class="form-group">
+          <label>Жаңы парол (өзгөртпөсөңүз бош калтырыңыз)</label>
+          <input type="password" id="setNewPass">
+        </div>
+        <button class="btn-primary" onclick="saveSettings()">Сактоо</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Баштапкы маалыматтар
+    const defaultData = {
+      siteName: "altynUsta",
+      whatsapp: "996700000000",
+      logo: "",
+      login: "altun",
+      pass: "7777",
+      services: [
+        {
+          id: 1,
+          title: "Электр монтаж иштери",
+          price: "1 500 сомдон баштап",
+          desc: "Үйгө жана офиске сапаттуу электр чубалгыларын тартуу, розетка орнотуу.",
+          image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&q=80"
+        },
+        {
+          id: 2,
+          title: "Сантехника кызматы",
+          price: "1 000 сомдон баштап",
+          desc: "Трубаларды алмаштыруу, кран жана раковина орнотуу.",
+          image: "https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=600&q=80"
+        }
+      ]
+    };
+
+    // Маалыматты браузерден (localStorage) окуу
+    let appData = JSON.parse(localStorage.getItem('altynUstaData')) || defaultData;
+
+    function saveData() {
+      localStorage.setItem('altynUstaData', JSON.stringify(appData));
+      renderSite();
+    }
+
+    // Сайтты экранга чыгаруу
+    function renderSite() {
+      document.getElementById('siteNameText').textContent = appData.siteName;
+      document.title = appData.siteName;
+
+      const logoImg = document.getElementById('siteLogoImg');
+      if (appData.logo) {
+        logoImg.src = appData.logo;
+        logoImg.style.display = 'block';
+      } else {
+        logoImg.style.display = 'none';
+      }
+
+      // Колдонуучуга көрүнүүчү иштер
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = '';
+
+      appData.services.forEach(item => {
+        const message = encodeURIComponent(`Саламатсызбы! Мен "${item.title}" (${item.price}) боюнча заказ берейин дедим эле.`);
+        const waLink = `https://wa.me/${appData.whatsapp.replace(/\D/g, '')}?text=${message}`;
+
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${item.image || 'https://via.placeholder.com/400x250?text=Сурот+жок'}" alt="${item.title}">
+            <div class="card-body">
+              <div class="card-title">${item.title}</div>
+              <div class="card-price">${item.price}</div>
+              <div class="card-desc">${item.desc}</div>
+              <a class="order-btn" href="${waLink}" target="_blank">Заказ берүү (WhatsApp)</a>
+            </div>
+          </div>
+        `;
+      });
+
+      // Админ панелдеги тизме
+      const adminList = document.getElementById('adminItemsList');
+      adminList.innerHTML = '';
+      appData.services.forEach(item => {
+        adminList.innerHTML += `
+          <div class="admin-item">
+            <div class="admin-item-info">
+              <strong>${item.title}</strong><br>
+              <span>${item.price}</span>
+            </div>
+            <button class="btn-danger" onclick="deleteService(${item.id})">Өчүрүү</button>
+          </div>
+        `;
+      });
+    }
+
+    // Модалдарды ачуу/жабуу
+    function openLoginModal() {
+      document.getElementById('loginError').style.display = 'none';
+      document.getElementById('loginInput').value = '';
+      document.getElementById('passInput').value = '';
+      document.getElementById('loginModal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Логин текшерүү
+    function checkLogin() {
+      const login = document.getElementById('loginInput').value.trim();
+      const pass = document.getElementById('passInput').value.trim();
+
+      if (login === appData.login && pass === appData.pass) {
+        closeModal('loginModal');
+        // Жөндөөлөр талаасын толтуруу
+        document.getElementById('setSiteName').value = appData.siteName;
+        document.getElementById('setWhatsapp').value = appData.whatsapp;
+        document.getElementById('setNewLogin').value = '';
+        document.getElementById('setNewPass').value = '';
+        document.getElementById('adminModal').classList.add('active');
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    // Вкладкаларды алмаштыруу
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Жаңы иш кошуу
+    function addService() {
+      const title = document.getElementById('newTitle').value.trim();
+      const price = document.getElementById('newPrice').value.trim();
+      const desc = document.getElementById('newDesc').value.trim();
+      const fileInput = document.getElementById('newImage');
+
+      if (!title || !price) {
+        alert("Иштин атын жана баасын жазыңыз!");
+        return;
+      }
+
+      const saveItem = (imgData) => {
+        appData.services.unshift({
+          id: Date.now(),
+          title,
+          price,
+          desc,
+          image: imgData
+        });
+        saveData();
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newPrice').value = '';
+        document.getElementById('newDesc').value = '';
+        fileInput.value = '';
+        alert("Иш ийгиликтүү кошулду!");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveItem(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveItem("https://via.placeholder.com/400x250?text=altynUsta");
+      }
+    }
+
+    // Ишти өчүрүү
+    function deleteService(id) {
+      if (confirm("Бул ишти өчүрөсүзбү?")) {
+        appData.services = appData.services.filter(item => item.id !== id);
+        saveData();
+      }
+    }
+
+    // Жөндөөлөрдү сактоо
+    function saveSettings() {
+      const newName = document.getElementById('setSiteName').value.trim();
+      const newWa = document.getElementById('setWhatsapp').value.trim();
+      const newLogin = document.getElementById('setNewLogin').value.trim();
+      const newPass = document.getElementById('setNewPass').value.trim();
+      const logoInput = document.getElementById('setLogoFile');
+
+      if (newName) appData.siteName = newName;
+      if (newWa) appData.whatsapp = newWa;
+      if (newLogin) appData.login = newLogin;
+      if (newPass) appData.pass = newPass;
+
+      if (logoInput.files && logoInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          appData.logo = e.target.result;
+          saveData();
+          alert("Жөндөөлөр сакталды!");
+        };
+        reader.readAsDataURL(logoInput.files[0]);
+      } else {
+        saveData();
+        alert("Жөндөөлөр сакталды!");
+      }
+    }
+
+    // Баштапкы жүктөө
+    renderSite();
+  </script>
+</body>
+</html> 
+</body>
+</html>
