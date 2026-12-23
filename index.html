@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/src/css/style.css">
   <style>
     :root {
-      --primary: #d97706; /* Алтын түс */
+      --primary: #d97706;
       --primary-dark: #b45309;
       --whatsapp: #25d366;
       --bg: #f8fafc;
@@ -29,7 +29,6 @@
       line-height: 1.5;
     }
 
-    /* Шапка (Header) */
     header {
       background: var(--card);
       box-shadow: 0 2px 10px rgba(0,0,0,0.06);
@@ -79,7 +78,6 @@
       background: #cbd5e1;
     }
 
-    /* Башкы бөлүм (Hero) */
     .hero {
       text-align: center;
       padding: 40px 20px 25px;
@@ -97,7 +95,6 @@
       font-size: 15px;
     }
 
-    /* Иштердин тизмеси (Grid) */
     .container {
       max-width: 1100px;
       margin: 0 auto;
@@ -173,7 +170,6 @@
       opacity: 0.92;
     }
 
-    /* Модалдык терезе (Админ логин / панель) */
     .modal {
       display: none;
       position: fixed;
@@ -321,7 +317,6 @@
 </head>
 <body>
 
-  <!-- Шапка -->
   <header>
     <div class="nav-container">
       <div class="brand">
@@ -332,18 +327,15 @@
     </div>
   </header>
 
-  <!-- Башкы текст -->
   <section class="hero">
     <h1>Сапаттуу жана ишенимдүү кызматтар</h1>
     <p>Төмөндөгү иштерди карап чыгып, WhatsApp аркылуу оңой заказ бериңиз.</p>
   </section>
 
-  <!-- Иштердин тизмеси (Колдонуучу үчүн) -->
   <main class="container">
     <div class="grid" id="servicesGrid"></div>
   </main>
 
-  <!-- 1. Логин / Парол терезеси -->
   <div class="modal" id="loginModal">
     <div class="modal-box" style="max-width: 360px;">
       <div class="modal-header">
@@ -363,7 +355,6 @@
     </div>
   </div>
 
-  <!-- 2. Админ башкаруу панели -->
   <div class="modal" id="adminModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -376,7 +367,6 @@
         <button class="tab-btn" onclick="switchTab('settingsTab', this)">Сайт жөндөөлөрү</button>
       </div>
 
-      <!-- Иштер бөлүмү -->
       <div id="itemsTab" class="tab-content active">
         <div class="form-group">
           <label>Иштин аты</label>
@@ -400,7 +390,6 @@
         <div id="adminItemsList"></div>
       </div>
 
-      <!-- Жөндөөлөр бөлүмү -->
       <div id="settingsTab" class="tab-content">
         <div class="form-group">
           <label>Сайттын аты</label>
@@ -430,7 +419,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Баштапкы маалыматтар
+    const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250' viewBox='0 0 400 250'%3E%3Crect width='400' height='250' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-size='20' font-family='sans-serif'%3EaltynUsta%3C/text%3E%3C/svg%3E";
+
     const defaultData = {
       siteName: "altynUsta",
       whatsapp: "996 555 110 031",
@@ -455,26 +445,61 @@
       ]
     };
 
-    // Маалыматты браузерден (localStorage) окуу
-    let appData = JSON.parse(localStorage.getItem('altynUstaData')) || defaultData;
+    let appData = JSON.parse(localStorage.getItem('altynUstaData')) || structuredClone(defaultData);
 
-    // Supabase конфигурациясы (бир гана жолу жарыяланды)
-    const SUPABASE_URL = "https://rfnrtykiabgilprwvxs.supabase.co";
+    // БУЛ ЖЕРГЕ Supabase Project Settings -> Data API бөлүмүндөгү чыныгы Project URL'ди коюңуз
+    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_1wj-8fmbg3viziHL9Ev_1w_SG3VytOZ";
-    const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    function saveData() {
+    const hasValidUrl = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_REF");
+    const db = (window.supabase && hasValidUrl)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    function compressImage(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveData(showCloudNotice = false) {
       localStorage.setItem('altynUstaData', JSON.stringify(appData));
       renderSite();
-      saveToCloud();
+      const ok = await saveToCloud();
+      if (showCloudNotice && !ok) {
+        alert("Жергиликтүү сакталды, бирок Supabase'ке түшкөн жок. SUPABASE_URL'ди текшериңиз.");
+      }
     }
 
     async function saveToCloud() {
-      if (!db) return;
+      if (!db) {
+        console.warn("Supabase URL орнотулган эмес.");
+        return false;
+      }
       const { error } = await db
         .from("site_state")
         .upsert({ id: 1, data: appData, updated_at: new Date().toISOString() });
-      if (error) console.error("Supabase save error:", error);
+      if (error) {
+        console.error("Supabase save error:", error);
+        return false;
+      }
+      return true;
     }
 
     async function syncFromCloud() {
@@ -483,16 +508,20 @@
         .from("site_state")
         .select("data")
         .eq("id", 1)
-        .single();
+        .maybeSingle();
 
-      if (!error && data && data.data && Object.keys(data.data).length > 0) {
+      if (error) {
+        console.error("Supabase sync error:", error);
+        return;
+      }
+
+      if (data && data.data && Object.keys(data.data).length > 0) {
         appData = Object.assign({}, defaultData, data.data);
         localStorage.setItem('altynUstaData', JSON.stringify(appData));
         renderSite();
       }
     }
 
-    // Сайтты экранга чыгаруу
     function renderSite() {
       document.getElementById('siteNameText').textContent = appData.siteName;
       document.title = appData.siteName;
@@ -505,7 +534,6 @@
         logoImg.style.display = 'none';
       }
 
-      // Колдонуучуга көрүнүүчү иштер
       const grid = document.getElementById('servicesGrid');
       grid.innerHTML = '';
 
@@ -515,7 +543,7 @@
 
         grid.innerHTML += `
           <div class="card">
-            <img src="${item.image || 'https://via.placeholder.com/400x250?text=Сурот+жок'}" alt="${item.title}">
+            <img src="${item.image || PLACEHOLDER_IMG}" alt="${item.title}">
             <div class="card-body">
               <div class="card-title">${item.title}</div>
               <div class="card-price">${item.price}</div>
@@ -526,7 +554,6 @@
         `;
       });
 
-      // Админ панелдеги тизме
       const adminList = document.getElementById('adminItemsList');
       adminList.innerHTML = '';
       appData.services.forEach(item => {
@@ -542,7 +569,6 @@
       });
     }
 
-    // Модалдарды ачуу/жабуу
     function openLoginModal() {
       document.getElementById('loginError').style.display = 'none';
       document.getElementById('loginInput').value = '';
@@ -554,7 +580,6 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    // Логин текшерүү
     function checkLogin() {
       const login = document.getElementById('loginInput').value.trim();
       const pass = document.getElementById('passInput').value.trim();
@@ -571,7 +596,6 @@
       }
     }
 
-    // Вкладкаларды алмаштыруу
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -579,8 +603,7 @@
       btn.classList.add('active');
     }
 
-    // Жаңы иш кошуу
-    function addService() {
+    async function addService() {
       const title = document.getElementById('newTitle').value.trim();
       const price = document.getElementById('newPrice').value.trim();
       const desc = document.getElementById('newDesc').value.trim();
@@ -591,41 +614,41 @@
         return;
       }
 
-      const saveItem = (imgData) => {
-        appData.services.unshift({
-          id: Date.now(),
-          title,
-          price,
-          desc,
-          image: imgData
-        });
-        saveData();
-        document.getElementById('newTitle').value = '';
-        document.getElementById('newPrice').value = '';
-        document.getElementById('newDesc').value = '';
-        fileInput.value = '';
-        alert("Иш ийгиликтүү кошулду!");
-      };
-
+      let imgData = PLACEHOLDER_IMG;
       if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => saveItem(e.target.result);
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        saveItem("https://via.placeholder.com/400x250?text=altynUsta");
+        try {
+          imgData = await compressImage(fileInput.files[0]);
+        } catch {
+          alert("Сүрөттү иштетүүдө ката чыкты.");
+          return;
+        }
       }
+
+      appData.services.unshift({
+        id: Date.now(),
+        title,
+        price,
+        desc,
+        image: imgData
+      });
+
+      await saveData(true);
+
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newPrice').value = '';
+      document.getElementById('newDesc').value = '';
+      fileInput.value = '';
+      alert("Иш ийгиликтүү кошулду!");
     }
 
-    // Ишти өчүрүү
-    function deleteService(id) {
+    async function deleteService(id) {
       if (confirm("Бул ишти өчүрөсүзбү?")) {
         appData.services = appData.services.filter(item => item.id !== id);
-        saveData();
+        await saveData(true);
       }
     }
 
-    // Жөндөөлөрдү сактоо
-    function saveSettings() {
+    async function saveSettings() {
       const newName = document.getElementById('setSiteName').value.trim();
       const newWa = document.getElementById('setWhatsapp').value.trim();
       const newLogin = document.getElementById('setNewLogin').value.trim();
@@ -638,20 +661,18 @@
       if (newPass) appData.pass = newPass;
 
       if (logoInput.files && logoInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          appData.logo = e.target.result;
-          saveData();
-          alert("Жөндөөлөр сакталды!");
-        };
-        reader.readAsDataURL(logoInput.files[0]);
-      } else {
-        saveData();
-        alert("Жөндөөлөр сакталды!");
+        try {
+          appData.logo = await compressImage(logoInput.files[0], 256, 0.8);
+        } catch {
+          alert("Логотипти иштетүүдө ката чыкты.");
+          return;
+        }
       }
+
+      await saveData(true);
+      alert("Жөндөөлөр сакталды!");
     }
 
-    // Баштапкы жүктөө
     renderSite();
     syncFromCloud();
   </script>
