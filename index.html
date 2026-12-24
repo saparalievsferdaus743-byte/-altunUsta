@@ -445,10 +445,13 @@
       ]
     };
 
-    let appData = JSON.parse(localStorage.getItem('altynUstaData')) || structuredClone(defaultData);
+    function cloneDefaultData() {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
 
-    // БУЛ ЖЕРГЕ Supabase Project Settings -> Data API бөлүмүндөгү чыныгы Project URL'ди коюңуз
-    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    let appData = JSON.parse(localStorage.getItem('altynUstaData')) || cloneDefaultData();
+
+    const SUPABASE_URL = "https://rfnrtykiabgilprwvxs.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_1wj-8fmbg3viziHL9Ev_1w_SG3VytOZ";
 
     const hasValidUrl = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_REF");
@@ -481,25 +484,24 @@
     async function saveData(showCloudNotice = false) {
       localStorage.setItem('altynUstaData', JSON.stringify(appData));
       renderSite();
-      const ok = await saveToCloud();
-      if (showCloudNotice && !ok) {
-        alert("Жергиликтүү сакталды, бирок Supabase'ке түшкөн жок. SUPABASE_URL'ди текшериңиз.");
+      const result = await saveToCloud();
+      if (showCloudNotice && !result.ok) {
+        alert("Жергиликтүү сакталды, бирок Supabase'ке түшкөн жок: " + result.reason);
       }
     }
 
     async function saveToCloud() {
       if (!db) {
-        console.warn("Supabase URL орнотулган эмес.");
-        return false;
+        return { ok: false, reason: "Supabase URL орнотулган эмес." };
       }
       const { error } = await db
         .from("site_state")
         .upsert({ id: 1, data: appData, updated_at: new Date().toISOString() });
       if (error) {
         console.error("Supabase save error:", error);
-        return false;
+        return { ok: false, reason: error.message || "Байланыш катасы" };
       }
-      return true;
+      return { ok: true, reason: "" };
     }
 
     async function syncFromCloud() {
@@ -516,7 +518,7 @@
       }
 
       if (data && data.data && Object.keys(data.data).length > 0) {
-        appData = Object.assign({}, defaultData, data.data);
+        appData = Object.assign(cloneDefaultData(), data.data);
         localStorage.setItem('altynUstaData', JSON.stringify(appData));
         renderSite();
       }
